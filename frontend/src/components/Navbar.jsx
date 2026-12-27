@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import { BiteLogoMark } from './FoodDoodles';
 
 function Navbar() {
   const { user } = useAuth();
@@ -12,7 +13,7 @@ function Navbar() {
       <header className="navbar">
         <div className="navbar-inner">
           <Link to="/" className="brand">
-            <span className="brand-icon">🍱</span>
+            <BiteLogoMark size={36} />
             <span>BiteBuddy</span>
           </Link>
 
@@ -29,20 +30,20 @@ function Navbar() {
           </nav>
 
           <Link to="/cart" className="nav-cart">
-            🛒 Cart {totalItems > 0 && `(${totalItems})`}
+            Cart{totalItems > 0 ? ` (${totalItems})` : ''}
           </Link>
         </div>
       </header>
 
       <nav className="mobile-nav" aria-label="Mobile navigation">
-        <NavLink to="/" className="mobile-nav-link" end><span>🏠</span><span>Home</span></NavLink>
-        <NavLink to="/restaurants" className="mobile-nav-link"><span>🍽️</span><span>Food</span></NavLink>
-        <NavLink to="/groups" className="mobile-nav-link"><span>👥</span><span>Groups</span></NavLink>
+        <NavLink to="/" className="mobile-nav-link" end><span>Home</span></NavLink>
+        <NavLink to="/restaurants" className="mobile-nav-link"><span>Food</span></NavLink>
+        <NavLink to="/groups" className="mobile-nav-link"><span>Groups</span></NavLink>
         <NavLink to="/cart" className="mobile-nav-link">
-          <span>🛒</span><span>Cart{totalItems > 0 ? ` (${totalItems})` : ''}</span>
+          <span>Cart{totalItems > 0 ? ` (${totalItems})` : ''}</span>
         </NavLink>
         <NavLink to={user ? '/profile' : '/login'} className="mobile-nav-link">
-          <span>👤</span><span>{user ? 'Profile' : 'Login'}</span>
+          <span>{user ? 'Profile' : 'Login'}</span>
         </NavLink>
       </nav>
     </>

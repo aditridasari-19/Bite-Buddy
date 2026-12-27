@@ -5,14 +5,15 @@ import { fetchRestaurants, fetchFoodItems } from '../services/restaurantService'
 import { useAuth } from '../context/AuthContext';
 import RestaurantCard from '../components/RestaurantCard';
 import FoodCard from '../components/FoodCard';
+import { CategoryDoodle, LoadingFoodIllustration } from '../components/FoodDoodles';
 
 const CATEGORIES = [
-  { name: 'Breakfast', emoji: '🥞' },
-  { name: 'Lunch', emoji: '🍛' },
-  { name: 'Dinner', emoji: '🍲' },
-  { name: 'Snacks', emoji: '🥪' },
-  { name: 'Beverages', emoji: '☕' },
-  { name: 'Midnight Meals', emoji: '🌙' },
+  'Breakfast',
+  'Lunch',
+  'Dinner',
+  'Snacks',
+  'Beverages',
+  'Midnight Meals',
 ];
 
 function Home() {
@@ -23,7 +24,6 @@ function Home() {
   const [specials, setSpecials] = useState([]);
   const navigate = useNavigate();
 
-  // Check backend health and load live open restaurants + today's specials
   useEffect(() => {
     api
       .get('/health')
@@ -53,49 +53,44 @@ function Home() {
 
   return (
     <div>
-      {/* Hero Banner */}
+      {/* Playful Lime Hero Banner inspired by reference */}
       <section className="hero">
         <div>
           <div className="location-pill">
-            📍 {user ? user.hostelName : 'Hostel / PG Delivery • Local Area'}
+            Deliver to: {user ? user.hostelName : 'Hostel / PG • Local Area'}
           </div>
           <h1>
-            {user ? `Hi ${user.name.split(' ')[0]}, hungry?` : 'Good Food. Fair Prices. Anytime.'}
+            {user ? `Hey ${user.name.split(' ')[0]}, ready to munch?` : 'Good Food. Fair Prices. Anytime.'}
           </h1>
           <p>
-            Welcome to BiteBuddy — affordable, hygienic food ordering designed
-            for PG residents, hostels, and everyone. Order together, plan meals, or schedule deliveries.
+            Affordable, hygienic food ordering built for hostel residents, PG
+            users, and students. Order together, plan meals, or lock in your delivery time.
           </p>
 
           <form className="hero-search" onSubmit={handleSearch}>
             <input
               type="text"
-              placeholder="Search for Veg Thali, Biryani, Dosa, or a restaurant..."
+              placeholder="Search food..."
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
             />
-            <button type="submit" className="btn btn-primary">
-              Search
+            <button type="submit" className="search-circle-btn" aria-label="Search food">
+              🔍
             </button>
           </form>
         </div>
 
-        <div className="hero-visual">
-          <div className="hero-stat-card">
-            <strong>Together</strong>
-            <span>Split bills & unlock up to 10% group discount</span>
-          </div>
-          <div className="hero-stat-card">
-            <strong>MealPass</strong>
-            <span>Book meals for 3, 5, or 7 days</span>
-          </div>
-          <div className="hero-stat-card">
-            <strong>TimeLock</strong>
-            <span>Schedule delivery 30 mins to 5 hours ahead</span>
-          </div>
-          <div className="hero-stat-card">
-            <strong>24/7 Ready</strong>
-            <span>Late-night cravings beyond mess timings</span>
+        <div className="hero-art">
+          <LoadingFoodIllustration size={185} />
+          <div className="hero-quick-stats">
+            <div className="hero-stat-card">
+              <strong>Together</strong>
+              <span>Split bills & save up to 10%</span>
+            </div>
+            <div className="hero-stat-card">
+              <strong>MealPass</strong>
+              <span>3, 5, or 7-day meal plans</span>
+            </div>
           </div>
         </div>
       </section>
@@ -104,83 +99,82 @@ function Home() {
       <div className="backend-status">
         <div>
           <span className={`status-dot ${backendOnline ? 'online' : 'offline'}`} />
-          {backendOnline === null && 'Checking Spring Boot backend connection...'}
-          {backendOnline === true && 'Connected to Spring Boot backend (localhost:8080)'}
-          {backendOnline === false &&
-            'Backend not connected yet — start Spring Boot on port 8080 after installing Java, Maven, and MySQL.'}
+          {backendOnline === null && 'Checking kitchen connection...'}
+          {backendOnline === true && 'Kitchen online — Spring Boot & MySQL connected!'}
+          {backendOnline === false && 'Backend offline — start Spring Boot on port 8080 to load live menus.'}
         </div>
-        <span className="pill">Phase 3</span>
+        <span className="pill">BiteBuddy</span>
       </div>
 
-      {/* Food Categories */}
+      {/* Category Doodle Strip */}
       <section className="section">
         <div className="section-header">
           <div>
-            <h2>Food Categories</h2>
-            <p>Pick a meal time to explore student-friendly dishes.</p>
+            <h2>Categories</h2>
+            <p>Pick a craving and start munching.</p>
           </div>
-          <Link to="/restaurants" className="btn btn-secondary">
-            View All
+          <Link to="/restaurants" className="see-more-link">
+            See more
           </Link>
         </div>
 
         <div className="category-grid">
-          {CATEGORIES.map((category) => (
+          {CATEGORIES.map((name) => (
             <Link
-              key={category.name}
-              to={`/restaurants?category=${encodeURIComponent(category.name)}`}
+              key={name}
+              to={`/restaurants?category=${encodeURIComponent(name)}`}
               className="category-card"
             >
-              <span className="category-emoji">{category.emoji}</span>
-              <span>{category.name}</span>
+              <CategoryDoodle name={name} size={46} />
+              <span>{name}</span>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* Three Unique Features */}
+      {/* Three Special Features as Playful Lime / White / Orange Bento Blocks */}
       <section className="section">
         <div className="section-header">
           <div>
-            <h2>Special Student Features</h2>
-            <p>Built specifically to solve hostel and PG food problems.</p>
+            <h2>Why BiteBuddy?</h2>
+            <p>Three smart ways to order around your schedule and budget.</p>
           </div>
         </div>
 
-        <div className="feature-grid">
-          <div className="feature-card">
-            <span className="feature-badge">Special Feature 1</span>
-            <h3>👥 BiteBuddy Together</h3>
+        <div className="bento-grid">
+          <div className="bento-card">
+            <span className="feature-badge">Group Orders</span>
+            <h3>BiteBuddy Together</h3>
             <p>
-              Combine orders with students from other hostels at the same
-              restaurant, unlock group discounts, and get individual bills.
+              Combine orders with friends and neighbors, unlock up to 10% off,
+              and get clear individual bills for everyone.
             </p>
-            <Link to="/groups" className="btn btn-primary">
-              Explore Group Orders
+            <Link to="/groups" className="btn btn-secondary">
+              Explore Groups
             </Link>
           </div>
 
-          <div className="feature-card">
-            <span className="feature-badge orange">Special Feature 2</span>
-            <h3>📅 BiteBuddy MealPass</h3>
+          <div className="bento-card cream">
+            <span className="feature-badge orange">Subscriptions</span>
+            <h3>BiteBuddy MealPass</h3>
             <p>
               Book your favorite meal for 3, 5, or 7 days with simple automatic
-              pricing (Daily Price × Number of Days).
+              pricing: Daily Price × Number of Days.
             </p>
             <Link to="/mealpass" className="btn btn-primary">
               Plan Your Meals
             </Link>
           </div>
 
-          <div className="feature-card">
-            <span className="feature-badge">Special Feature 3</span>
-            <h3>⏰ BiteBuddy TimeLock</h3>
+          <div className="bento-card orange">
+            <span className="feature-badge">Scheduled</span>
+            <h3>BiteBuddy TimeLock</h3>
             <p>
-              Order now and schedule delivery between 30 minutes and 5 hours
-              later so food arrives right after class.
+              Order now and schedule delivery 30 minutes to 5 hours later so
+              your food arrives right when you want it.
             </p>
             <Link to="/timelock" className="btn btn-primary">
-              Schedule an Order
+              Schedule Order
             </Link>
           </div>
         </div>
@@ -190,8 +184,8 @@ function Home() {
       <section className="section">
         <div className="info-grid">
           <div className="card">
-            <h3>💰 Budget-Friendly Finder</h3>
-            <p>Quickly filter tasty meals that fit a student pocket.</p>
+            <h3>Budget Finder</h3>
+            <p className="muted-text">Filter tasty meals that fit your daily budget.</p>
             <div className="budget-pills">
               <Link to="/restaurants?maxPrice=50" className="pill">Under ₹50</Link>
               <Link to="/restaurants?maxPrice=100" className="pill">Under ₹100</Link>
@@ -200,13 +194,13 @@ function Home() {
           </div>
 
           <div className="card">
-            <h3>🔥 Today's Special Offers</h3>
-            <p>Daily discounted dishes loaded directly from MySQL.</p>
+            <h3>Today&apos;s Specials</h3>
+            <p className="muted-text">Freshly discounted combos loaded straight from MySQL.</p>
           </div>
 
           <div className="card">
-            <h3>🌙 24/7 Food Availability</h3>
-            <p>Night Owl 24/7 Canteen stays open for exam-night snacks and beverages.</p>
+            <h3>24/7 Cravings</h3>
+            <p className="muted-text">Late-night snacks and drinks ready whenever mess timings end.</p>
           </div>
         </div>
       </section>
@@ -216,10 +210,10 @@ function Home() {
         <div className="section-header">
           <div>
             <h2>Popular Open Restaurants</h2>
-            <p>Only restaurants currently accepting orders appear here.</p>
+            <p>Ready to cook and deliver right now.</p>
           </div>
-          <Link to="/restaurants" className="btn btn-secondary btn-sm">
-            See All
+          <Link to="/restaurants" className="btn btn-primary btn-sm">
+            See more
           </Link>
         </div>
 
@@ -231,8 +225,8 @@ function Home() {
           </div>
         ) : (
           <div className="placeholder-box">
-            <h3>Start Spring Boot + MySQL to load live restaurants</h3>
-            <p>Once the backend is running on port 8080, open restaurants and daily specials will appear here automatically.</p>
+            <h3>No live restaurants loaded yet</h3>
+            <p>Start the Spring Boot backend on port 8080 to see open kitchens and menus.</p>
           </div>
         )}
       </section>
@@ -242,8 +236,8 @@ function Home() {
         <section className="section">
           <div className="section-header">
             <div>
-              <h2>Today's Special Offers</h2>
-              <p>Limited daily discounts — regular prices are always shown clearly.</p>
+              <h2>Today&apos;s Special Bites</h2>
+              <p>Fresh picks loved by hostel and PG foodies.</p>
             </div>
           </div>
           <div className="card-grid">

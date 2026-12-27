@@ -3,37 +3,47 @@ import { Link, useParams } from 'react-router-dom';
 import { fetchOrderDetails } from '../services/orderService';
 import Loading from '../components/Loading';
 import ErrorMessage from '../components/ErrorMessage';
+import { LoadingFoodIllustration } from '../components/FoodDoodles';
 
 function OrderConfirmation() {
   const { id } = useParams();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  function loadOrder() {
+    setError('');
     fetchOrderDetails(id)
       .then(setData)
-      .catch(() => setError('Could not load order confirmation.'));
+      .catch(() => setError('Could not load your order confirmation. Please try again.'));
+  }
+
+  useEffect(() => {
+    loadOrder();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  if (error) return <ErrorMessage message={error} />;
-  if (!data) return <Loading message="Loading your order confirmation..." />;
+  if (error) return <ErrorMessage message={error} onRetry={loadOrder} />;
+  if (!data) return <Loading message="Almost ready to serve!" />;
 
   const { order, items } = data;
 
   return (
-    <div className="placeholder-box" style={{ marginTop: 24, maxWidth: 640, marginLeft: 'auto', marginRight: 'auto' }}>
-      <div style={{ fontSize: '2.6rem', marginBottom: 8 }}>✅</div>
-      <h1>Order Confirmed!</h1>
-      <p>
-        Your order <strong>#{order.id}</strong> from <strong>{order.restaurant.name}</strong> has been placed.
+    <div className="bb-notfound" style={{ maxWidth: 620 }}>
+      <LoadingFoodIllustration size={185} />
+      <h1>
+        Your <span className="highlight-lime">food</span> is on the way!
+      </h1>
+      <p className="bb-notfound-sub">
+        Sit down and relax, you&apos;ll be munching soon! Order <strong>#{order.id}</strong> from{' '}
+        <strong>{order.restaurant.name}</strong> is placed.
       </p>
 
-      <div className="card" style={{ textAlign: 'left', margin: '18px 0' }}>
+      <div className="card" style={{ width: '100%', textAlign: 'left' }}>
         <div className="summary-row">
           <span>Status</span>
           <span className="pill">{order.status}</span>
         </div>
-        <div className="summary-row">
+        <div className="summary-row" style={{ marginTop: 8 }}>
           <span>Delivery Address</span>
           <span>{order.deliveryAddress}</span>
         </div>
@@ -53,10 +63,10 @@ function OrderConfirmation() {
 
       <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
         <Link to={`/orders/${order.id}`} className="btn btn-primary">
-          View Order Details
+          Track your order
         </Link>
         <Link to="/orders" className="btn btn-secondary">
-          Go to My Orders
+          My Orders
         </Link>
       </div>
     </div>

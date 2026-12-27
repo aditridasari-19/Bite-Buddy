@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import Loading from './components/Loading';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -20,9 +21,21 @@ import GroupRoom from './pages/GroupRoom';
 import IndividualBills from './pages/IndividualBills';
 import MealPass from './pages/MealPass';
 import TimeLock from './pages/TimeLock';
-import ComingSoon from './pages/ComingSoon';
+import NotFound from './pages/NotFound';
 
 function App() {
+  const [showSplash, setShowSplash] = useState(true);
+
+  // Brief playful branded splash screen on first load
+  useEffect(() => {
+    const timer = setTimeout(() => setShowSplash(false), 900);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (showSplash) {
+    return <Loading fullScreen />;
+  }
+
   return (
     <AuthProvider>
       <CartProvider>
@@ -48,16 +61,7 @@ function App() {
                 <Route path="/groups/:id" element={<GroupRoom />} />
                 <Route path="/mealpass" element={<MealPass />} />
                 <Route path="/timelock" element={<TimeLock />} />
-                <Route
-                  path="*"
-                  element={
-                    <ComingSoon
-                      title="404 — Page Not Found"
-                      phase="BiteBuddy"
-                      description="Sorry, we couldn't find the page you were looking for."
-                    />
-                  }
-                />
+                <Route path="*" element={<NotFound />} />
               </Routes>
             </main>
 
