@@ -1,0 +1,22 @@
+# Frontend dependencies & build
+node_modules/
+frontend/node_modules/
+frontend/dist/
+.env
+.env.local
+
+# Backend build
+backend/target/
+*.class
+*.jar
+*.war
+
+# IDE & OS files
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
