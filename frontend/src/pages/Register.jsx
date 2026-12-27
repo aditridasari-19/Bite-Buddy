@@ -8,7 +8,6 @@ function Register() {
     name: '',
     email: '',
     password: '',
-    collegeName: 'ABC Engineering College',
     hostelName: '',
     deliveryAddress: '',
   });
@@ -48,7 +47,7 @@ function Register() {
   return (
     <div className="auth-wrapper">
       <div className="auth-card">
-        <h1>Create Student Account</h1>
+        <h1>Create Account</h1>
         <p className="muted-text">
           Join BiteBuddy to order food, join groups, and save daily.
         </p>
@@ -69,12 +68,12 @@ function Register() {
           </label>
 
           <label className="form-field">
-            <span>College Email</span>
+            <span>Email</span>
             <input
               type="email"
               name="email"
               required
-              placeholder="you@college.edu"
+              placeholder="you@gmail.com"
               value={formData.email}
               onChange={handleChange}
             />
@@ -88,17 +87,6 @@ function Register() {
               required
               placeholder="Minimum 6 characters"
               value={formData.password}
-              onChange={handleChange}
-            />
-          </label>
-
-          <label className="form-field">
-            <span>College Name</span>
-            <input
-              type="text"
-              name="collegeName"
-              required
-              value={formData.collegeName}
               onChange={handleChange}
             />
           </label>

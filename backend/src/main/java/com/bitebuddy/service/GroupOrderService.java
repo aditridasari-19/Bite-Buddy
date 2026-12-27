@@ -97,7 +97,6 @@ public class GroupOrderService {
         GroupOrder group = new GroupOrder();
         group.setCreator(creator);
         group.setRestaurant(restaurant);
-        group.setCollegeName(creator.getCollegeName());
         group.setStatus("ACTIVE");
         group.setExpiryTime(LocalDateTime.now().plusMinutes(minutes));
 
@@ -108,10 +107,8 @@ public class GroupOrderService {
         return saved;
     }
 
-    public List<Map<String, Object>> getActiveGroups(String collegeName) {
-        List<GroupOrder> groups = (collegeName != null && !collegeName.isBlank())
-                ? groupOrderRepository.findByStatusAndCollegeNameIgnoreCaseOrderByCreatedAtDesc("ACTIVE", collegeName)
-                : groupOrderRepository.findByStatus("ACTIVE");
+    public List<Map<String, Object>> getActiveGroups() {
+        List<GroupOrder> groups = groupOrderRepository.findByStatusOrderByCreatedAtDesc("ACTIVE");
 
         List<Map<String, Object>> result = new ArrayList<>();
         for (GroupOrder group : groups) {
@@ -176,10 +173,6 @@ public class GroupOrderService {
 
         User requester = userRepository.findById(requesterId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
-
-        if (!group.getCollegeName().equalsIgnoreCase(requester.getCollegeName())) {
-            throw new BadRequestException("You can only join group orders from your own college.");
-        }
 
         if (groupMemberRepository.existsByGroupOrderIdAndUserId(groupId, requesterId)) {
             throw new BadRequestException("You are already a member of this group.");

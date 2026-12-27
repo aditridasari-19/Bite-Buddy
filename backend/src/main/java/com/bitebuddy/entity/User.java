@@ -24,9 +24,6 @@ public class User {
     private String password;
 
     @Column(nullable = false)
-    private String collegeName;
-
-    @Column(nullable = false)
     private String hostelName;
 
     @Column(nullable = false)
@@ -36,11 +33,10 @@ public class User {
 
     public User() {}
 
-    public User(String name, String email, String password, String collegeName, String hostelName, String deliveryAddress) {
+    public User(String name, String email, String password, String hostelName, String deliveryAddress) {
         this.name = name;
         this.email = email;
         this.password = password;
-        this.collegeName = collegeName;
         this.hostelName = hostelName;
         this.deliveryAddress = deliveryAddress;
     }
@@ -56,9 +52,6 @@ public class User {
 
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
-
-    public String getCollegeName() { return collegeName; }
-    public void setCollegeName(String collegeName) { this.collegeName = collegeName; }
 
     public String getHostelName() { return hostelName; }
     public void setHostelName(String hostelName) { this.hostelName = hostelName; }

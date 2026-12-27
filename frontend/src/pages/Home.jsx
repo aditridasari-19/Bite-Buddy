@@ -57,14 +57,14 @@ function Home() {
       <section className="hero">
         <div>
           <div className="location-pill">
-            📍 {user ? `${user.hostelName} • ${user.collegeName}` : 'Hostel / PG Delivery • Campus Area'}
+            📍 {user ? user.hostelName : 'Hostel / PG Delivery • Local Area'}
           </div>
           <h1>
             {user ? `Hi ${user.name.split(' ')[0]}, hungry?` : 'Good Food. Fair Prices. Anytime.'}
           </h1>
           <p>
             Welcome to BiteBuddy — affordable, hygienic food ordering designed
-            for college students. Order together, plan meals, or schedule deliveries.
+            for PG residents, hostels, and everyone. Order together, plan meals, or schedule deliveries.
           </p>
 
           <form className="hero-search" onSubmit={handleSearch}>

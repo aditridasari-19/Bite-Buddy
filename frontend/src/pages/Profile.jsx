@@ -9,7 +9,6 @@ function Profile() {
 
   const [formData, setFormData] = useState({
     name: user?.name || '',
-    collegeName: user?.collegeName || '',
     hostelName: user?.hostelName || '',
     deliveryAddress: user?.deliveryAddress || '',
   });
@@ -62,8 +61,8 @@ function Profile() {
     <div className="page-stack">
       <div className="section-header">
         <div>
-          <h1>Student Profile</h1>
-          <p>{user.email} • Student ID #{user.id}</p>
+          <h1>My Profile</h1>
+          <p>{user.email} • User ID #{user.id}</p>
         </div>
         <button type="button" className="btn btn-secondary" onClick={handleLogout}>
           Log Out
@@ -84,17 +83,6 @@ function Profile() {
                 name="name"
                 required
                 value={formData.name}
-                onChange={handleChange}
-              />
-            </label>
-
-            <label className="form-field">
-              <span>College Name</span>
-              <input
-                type="text"
-                name="collegeName"
-                required
-                value={formData.collegeName}
                 onChange={handleChange}
               />
             </label>

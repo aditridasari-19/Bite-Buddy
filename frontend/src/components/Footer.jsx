@@ -7,7 +7,7 @@ function Footer() {
         <div>
           <strong>BiteBuddy</strong> — Good Food. Fair Prices. Anytime.
         </div>
-        <div>Built for college students, hostels & PGs • React + Spring Boot + MySQL</div>
+        <div>Built for PG residents, hostels & everyone • React + Spring Boot + MySQL</div>
       </div>
     </footer>
   );

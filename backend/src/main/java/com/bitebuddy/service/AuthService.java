@@ -24,7 +24,7 @@ public class AuthService {
     public User register(RegisterRequest request) {
         String normalizedEmail = request.getEmail().trim().toLowerCase();
 
-        // Prevent duplicate student accounts with the same email
+        // Prevent duplicate accounts with the same email
         if (userRepository.existsByEmail(normalizedEmail)) {
             throw new BadRequestException("An account with this email already exists.");
         }
@@ -34,7 +34,6 @@ public class AuthService {
         user.setEmail(normalizedEmail);
         // Hash password using BCrypt before saving to MySQL
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setCollegeName(request.getCollegeName().trim());
         user.setHostelName(request.getHostelName().trim());
         user.setDeliveryAddress(request.getDeliveryAddress().trim());
 
@@ -57,13 +56,12 @@ public class AuthService {
 
     public User getUserById(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Student account not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("User account not found."));
     }
 
     public User updateProfile(Long id, UpdateProfileRequest request) {
         User user = getUserById(id);
         user.setName(request.getName().trim());
-        user.setCollegeName(request.getCollegeName().trim());
         user.setHostelName(request.getHostelName().trim());
         user.setDeliveryAddress(request.getDeliveryAddress().trim());
         return userRepository.save(user);

@@ -17,9 +17,6 @@ public class RegisterRequest {
     @Size(min = 6, message = "Password must be at least 6 characters")
     private String password;
 
-    @NotBlank(message = "College name is required")
-    private String collegeName;
-
     @NotBlank(message = "Hostel or PG name is required")
     private String hostelName;
 
@@ -34,9 +31,6 @@ public class RegisterRequest {
 
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
-
-    public String getCollegeName() { return collegeName; }
-    public void setCollegeName(String collegeName) { this.collegeName = collegeName; }
 
     public String getHostelName() { return hostelName; }
     public void setHostelName(String hostelName) { this.hostelName = hostelName; }

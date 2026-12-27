@@ -45,7 +45,7 @@ function Login() {
     <div className="auth-wrapper">
       <div className="auth-card">
         <h1>Welcome Back</h1>
-        <p className="muted-text">Log in to your BiteBuddy student account.</p>
+        <p className="muted-text">Log in to your BiteBuddy account.</p>
 
         <ErrorMessage message={error} />
 
@@ -54,7 +54,7 @@ function Login() {
             <span>Email</span>
             <input
               type="email"
-              placeholder="aarav@college.edu"
+              placeholder="you@gmail.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -76,26 +76,26 @@ function Login() {
         </form>
 
         <div className="demo-box">
-          <strong>Demo Student Accounts (password: student123)</strong>
+          <strong>Demo Accounts (password: student123)</strong>
           <div className="demo-buttons">
             <button
               type="button"
               className="btn btn-secondary btn-sm"
-              onClick={() => fillDemoAccount('aarav@college.edu')}
+              onClick={() => fillDemoAccount('aarav@gmail.com')}
             >
               Aarav (Hostel A)
             </button>
             <button
               type="button"
               className="btn btn-secondary btn-sm"
-              onClick={() => fillDemoAccount('diya@college.edu')}
+              onClick={() => fillDemoAccount('diya@gmail.com')}
             >
               Diya (Hostel B)
             </button>
             <button
               type="button"
               className="btn btn-secondary btn-sm"
-              onClick={() => fillDemoAccount('rohan@college.edu')}
+              onClick={() => fillDemoAccount('rohan@gmail.com')}
             >
               Rohan (PG)
             </button>
@@ -103,7 +103,7 @@ function Login() {
         </div>
 
         <p className="auth-footer">
-          New to BiteBuddy? <Link to="/register">Create a student account</Link>
+          New to BiteBuddy? <Link to="/register">Create an account</Link>
         </p>
       </div>
     </div>

@@ -5,8 +5,8 @@ export async function createGroup(creatorId, restaurantId, durationMinutes) {
   return response.data;
 }
 
-export async function fetchActiveGroups(collegeName) {
-  const response = await api.get('/groups/active', { params: { collegeName } });
+export async function fetchActiveGroups() {
+  const response = await api.get('/groups/active');
   return response.data;
 }
 

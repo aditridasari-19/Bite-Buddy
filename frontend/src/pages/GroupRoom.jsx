@@ -87,7 +87,7 @@ function GroupRoom() {
         <div>
           <h1>Group #{group.id} • {group.restaurant.name}</h1>
           <p>
-            Host: <strong>{group.creator.name}</strong> ({group.creator.hostelName}) • {group.collegeName}
+            Host: <strong>{group.creator.name}</strong> ({group.creator.hostelName})
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>

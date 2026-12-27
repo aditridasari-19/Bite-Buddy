@@ -20,10 +20,6 @@ public class GroupOrder {
     @JoinColumn(name = "creator_id", nullable = false)
     private User creator;
 
-    // Only students from the same college can view and join this group
-    @Column(nullable = false)
-    private String collegeName;
-
     // Status values: ACTIVE, EXPIRED, CLOSED, SUBMITTED
     @Column(nullable = false)
     private String status = "ACTIVE";
@@ -44,9 +40,6 @@ public class GroupOrder {
 
     public User getCreator() { return creator; }
     public void setCreator(User creator) { this.creator = creator; }
-
-    public String getCollegeName() { return collegeName; }
-    public void setCollegeName(String collegeName) { this.collegeName = collegeName; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }

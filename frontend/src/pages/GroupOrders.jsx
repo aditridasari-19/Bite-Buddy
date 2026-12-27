@@ -40,7 +40,7 @@ function GroupOrders() {
     try {
       const [restData, groupData] = await Promise.all([
         fetchRestaurants({ openOnly: true }),
-        fetchActiveGroups(user?.collegeName || ''),
+        fetchActiveGroups(),
       ]);
       setRestaurants(restData);
       if (!restaurantId && restData.length > 0) {
@@ -95,7 +95,7 @@ function GroupOrders() {
         <div>
           <h1>👥 BiteBuddy Together</h1>
           <p>
-            Combine orders with students from {user ? user.collegeName : 'your college'} to unlock
+            Combine orders with friends and neighbors in your area to unlock
             up to 10% group discount and free delivery.
           </p>
         </div>

@@ -31,8 +31,8 @@ public class GroupOrderController {
     }
 
     @GetMapping("/active")
-    public List<Map<String, Object>> getActiveGroups(@RequestParam(required = false) String collegeName) {
-        return groupOrderService.getActiveGroups(collegeName);
+    public List<Map<String, Object>> getActiveGroups() {
+        return groupOrderService.getActiveGroups();
     }
 
     @GetMapping("/{id}")

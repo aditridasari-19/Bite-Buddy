@@ -50,27 +50,24 @@ public class DataSeeder implements CommandLineRunner {
 
         userRepository.save(new User(
                 "Aarav Sharma",
-                "aarav@college.edu",
+                "aarav@gmail.com",
                 hashedPassword,
-                "ABC Engineering College",
                 "Hostel A",
-                "Room 204, Hostel A, ABC Campus"
+                "Room 204, Hostel A"
         ));
 
         userRepository.save(new User(
                 "Diya Nair",
-                "diya@college.edu",
+                "diya@gmail.com",
                 hashedPassword,
-                "ABC Engineering College",
                 "Hostel B",
-                "Room 112, Hostel B, ABC Campus"
+                "Room 112, Hostel B"
         ));
 
         userRepository.save(new User(
                 "Rohan Verma",
-                "rohan@college.edu",
+                "rohan@gmail.com",
                 hashedPassword,
-                "ABC Engineering College",
                 "Sunrise PG",
                 "Floor 2, Sunrise PG, Near Gate 2"
         ));

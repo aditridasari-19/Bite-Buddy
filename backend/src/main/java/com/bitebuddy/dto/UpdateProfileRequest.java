@@ -7,9 +7,6 @@ public class UpdateProfileRequest {
     @NotBlank(message = "Name is required")
     private String name;
 
-    @NotBlank(message = "College name is required")
-    private String collegeName;
-
     @NotBlank(message = "Hostel or PG name is required")
     private String hostelName;
 
@@ -18,9 +15,6 @@ public class UpdateProfileRequest {
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
-
-    public String getCollegeName() { return collegeName; }
-    public void setCollegeName(String collegeName) { this.collegeName = collegeName; }
 
     public String getHostelName() { return hostelName; }
     public void setHostelName(String hostelName) { this.hostelName = hostelName; }
