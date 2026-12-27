@@ -1,6 +1,4 @@
-# Multi-stage Dockerfile for BiteBuddy Spring Boot backend
-# Works cleanly on Render, Railway, and Fly.io.
-
+# Multi-stage Dockerfile for BiteBuddy Spring Boot backend on Render
 FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /app
 COPY pom.xml .
@@ -10,6 +8,8 @@ RUN mvn clean package -DskipTests -B
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
+COPY --from=build /app/target/bitebuddy-backend-*.jar app.jar
+ENV PORT=8080
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Uses Render's injected PORT environment variable (defaults to 8080 locally)
+ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT} -jar app.jar"]
