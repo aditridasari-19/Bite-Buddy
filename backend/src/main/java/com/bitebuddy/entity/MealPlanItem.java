@@ -16,6 +16,11 @@ public class MealPlanItem {
     @JoinColumn(name = "meal_plan_id", nullable = false)
     private MealPlan mealPlan;
 
+    // Optional per-day meal so a single MealPass can mix different dishes across days
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "food_item_id")
+    private FoodItem foodItem;
+
     @Column(nullable = false)
     private LocalDate scheduledDate;
 
@@ -33,6 +38,9 @@ public class MealPlanItem {
 
     public MealPlan getMealPlan() { return mealPlan; }
     public void setMealPlan(MealPlan mealPlan) { this.mealPlan = mealPlan; }
+
+    public FoodItem getFoodItem() { return foodItem; }
+    public void setFoodItem(FoodItem foodItem) { this.foodItem = foodItem; }
 
     public LocalDate getScheduledDate() { return scheduledDate; }
     public void setScheduledDate(LocalDate scheduledDate) { this.scheduledDate = scheduledDate; }

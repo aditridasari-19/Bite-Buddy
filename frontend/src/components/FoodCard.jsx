@@ -1,14 +1,22 @@
 import React from 'react';
 
-function FoodCard({ food, onAddToCart, buttonLabel = 'Add to Cart' }) {
+function FoodCard({ food, onAddToCart, onSelect, buttonLabel = 'Order' }) {
   const hasDiscount = Number(food.dailyDiscount) > 0;
   const finalPrice = hasDiscount
     ? Number(food.price) - Number(food.dailyDiscount)
     : Number(food.price);
 
+  function handlePrimaryClick() {
+    if (onSelect) {
+      onSelect(food);
+    } else if (onAddToCart) {
+      onAddToCart(food);
+    }
+  }
+
   return (
     <div className="food-card">
-      <div className="card-image-wrap">
+      <div className="card-image-wrap" onClick={handlePrimaryClick} style={{ cursor: 'pointer' }}>
         <img src={food.imageUrl} alt={food.name} className="card-image" />
         {hasDiscount && (
           <span className="discount-badge">Save ₹{food.dailyDiscount}</span>
@@ -35,7 +43,7 @@ function FoodCard({ food, onAddToCart, buttonLabel = 'Add to Cart' }) {
             <button
               type="button"
               className="btn btn-primary btn-sm"
-              onClick={() => onAddToCart && onAddToCart(food)}
+              onClick={handlePrimaryClick}
             >
               {buttonLabel}
             </button>

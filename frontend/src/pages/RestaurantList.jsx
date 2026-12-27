@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { fetchRestaurants, fetchFoodItems } from '../services/restaurantService';
 import RestaurantCard from '../components/RestaurantCard';
 import FoodCard from '../components/FoodCard';
+import OrderFoodModal from '../components/OrderFoodModal';
 import Loading from '../components/Loading';
 import ErrorMessage from '../components/ErrorMessage';
 
@@ -17,6 +18,7 @@ function RestaurantList() {
 
   const [restaurants, setRestaurants] = useState([]);
   const [foods, setFoods] = useState([]);
+  const [selectedFood, setSelectedFood] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -165,16 +167,22 @@ function RestaurantList() {
                   <FoodCard
                     key={food.id}
                     food={food}
-                    buttonLabel="View Menu"
-                    onAddToCart={() => {
-                      window.location.href = `/restaurants/${food.restaurant.id}`;
-                    }}
+                    buttonLabel="Order"
+                    onSelect={(f) => setSelectedFood(f)}
                   />
                 ))}
               </div>
             )}
           </section>
         </>
+      )}
+
+      {selectedFood && (
+        <OrderFoodModal
+          food={selectedFood}
+          restaurant={selectedFood.restaurant}
+          onClose={() => setSelectedFood(null)}
+        />
       )}
     </div>
   );

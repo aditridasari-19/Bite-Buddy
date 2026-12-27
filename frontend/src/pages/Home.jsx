@@ -5,6 +5,7 @@ import { fetchRestaurants, fetchFoodItems } from '../services/restaurantService'
 import { useAuth } from '../context/AuthContext';
 import RestaurantCard from '../components/RestaurantCard';
 import FoodCard from '../components/FoodCard';
+import OrderFoodModal from '../components/OrderFoodModal';
 import { CategoryDoodle, LoadingFoodIllustration } from '../components/FoodDoodles';
 
 const CATEGORIES = [
@@ -22,6 +23,7 @@ function Home() {
   const [backendOnline, setBackendOnline] = useState(null);
   const [openRestaurants, setOpenRestaurants] = useState([]);
   const [specials, setSpecials] = useState([]);
+  const [selectedFood, setSelectedFood] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -245,12 +247,20 @@ function Home() {
               <FoodCard
                 key={food.id}
                 food={food}
-                buttonLabel="View Menu"
-                onAddToCart={() => navigate(`/restaurants/${food.restaurant.id}`)}
+                buttonLabel="Order"
+                onSelect={(f) => setSelectedFood(f)}
               />
             ))}
           </div>
         </section>
+      )}
+
+      {selectedFood && (
+        <OrderFoodModal
+          food={selectedFood}
+          restaurant={selectedFood.restaurant}
+          onClose={() => setSelectedFood(null)}
+        />
       )}
     </div>
   );

@@ -1553,3 +1553,212 @@ h3 {
     align-items: center;
   }
 }
+
+/* ---------- Unified Order Modal & Schedule Builder ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(17, 17, 17, 0.55);
+  z-index: 300;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+
+.modal-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background-color: var(--cream);
+  border: 2.5px solid var(--ink);
+  border-radius: 26px 26px 0 0;
+  padding: 20px 18px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 -8px 30px rgba(17, 17, 17, 0.25);
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background-color: var(--white);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.modal-food-header {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding-right: 36px;
+}
+
+.modal-food-img {
+  width: 82px;
+  height: 82px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--ink);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.mode-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  background-color: var(--white);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  padding: 4px;
+}
+
+.mode-tab {
+  flex: 1;
+  min-width: 78px;
+  min-height: 38px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 6px 10px;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.mode-tab.active {
+  background-color: var(--lime);
+  border: 1.5px solid var(--ink);
+}
+
+.modal-panel {
+  background-color: var(--white);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inline-cta {
+  display: inline-block;
+  margin-left: 8px;
+  text-decoration: underline;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* Schedule Builder Rows */
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.schedule-row {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  background-color: var(--cream);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.schedule-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.schedule-date-input {
+  grid-column: 1 / -1;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background-color: var(--white);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.schedule-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.booked-day-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background-color: var(--cream);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.replace-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1.5px dashed var(--border);
+}
+
+.replace-drawer select {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background-color: var(--white);
+  font-weight: 600;
+}
+
+@media (min-width: 640px) {
+  .modal-backdrop {
+    align-items: center;
+    padding: 20px;
+  }
+
+  .modal-sheet {
+    border-radius: var(--radius-lg);
+    padding: 24px;
+  }
+
+  .schedule-row {
+    grid-template-columns: 60px 1fr auto auto;
+  }
+
+  .schedule-date-input,
+  .schedule-actions {
+    grid-column: auto;
+  }
+
+  .booked-day-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .replace-drawer {
+    width: 100%;
+  }
+}

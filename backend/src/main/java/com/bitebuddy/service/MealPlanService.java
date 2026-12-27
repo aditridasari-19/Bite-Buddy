@@ -21,8 +21,6 @@ import java.util.*;
 @Service
 public class MealPlanService {
 
-    private static final Set<Integer> ALLOWED_DURATIONS = Set.of(3, 5, 7);
-
     private final MealPlanRepository mealPlanRepository;
     private final MealPlanItemRepository mealPlanItemRepository;
     private final UserRepository userRepository;
@@ -43,40 +41,59 @@ public class MealPlanService {
         User user = userRepository.findById(request.getUserId())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
-        FoodItem food = foodItemRepository.findById(request.getFoodItemId())
-                .orElseThrow(() -> new ResourceNotFoundException("Food item not found."));
-
-        if (!ALLOWED_DURATIONS.contains(request.getDurationDays())) {
-            throw new BadRequestException("MealPass duration must be 3, 5, or 7 days.");
-        }
-
-        if (request.getScheduledDates().size() != request.getDurationDays()) {
-            throw new BadRequestException("Please provide exactly " + request.getDurationDays() + " scheduled dates.");
-        }
-
-        // Simple automatic pricing: Daily Price x Number of Days = Final Plan Amount
-        BigDecimal dailyPrice = food.getPrice();
-        BigDecimal finalTotal = dailyPrice.multiply(BigDecimal.valueOf(request.getDurationDays()));
-
+        // Normalize both multi-meal `days` mode and legacy single-meal `scheduledDates` mode
         List<MealPlanItem> itemsToSave = new ArrayList<>();
-        for (LocalDate date : request.getScheduledDates()) {
-            if (date.isBefore(LocalDate.now())) {
-                throw new BadRequestException("MealPass dates cannot be in the past.");
-            }
+        BigDecimal finalTotal = BigDecimal.ZERO;
+        FoodItem primaryFood = null;
 
-            MealPlanItem planItem = new MealPlanItem();
-            planItem.setScheduledDate(date);
-            planItem.setDailyPrice(dailyPrice);
-            planItem.setStatus("SCHEDULED");
-            itemsToSave.add(planItem);
+        if (request.getDays() != null && !request.getDays().isEmpty()) {
+            for (CreateMealPlanRequest.DaySelection selection : request.getDays()) {
+                if (selection.getScheduledDate().isBefore(LocalDate.now())) {
+                    throw new BadRequestException("MealPass dates cannot be in the past.");
+                }
+                FoodItem food = foodItemRepository.findById(selection.getFoodItemId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Food item not found."));
+                if (primaryFood == null) {
+                    primaryFood = food;
+                }
+
+                MealPlanItem item = new MealPlanItem();
+                item.setFoodItem(food);
+                item.setScheduledDate(selection.getScheduledDate());
+                item.setDailyPrice(food.getPrice());
+                item.setStatus("SCHEDULED");
+                itemsToSave.add(item);
+
+                finalTotal = finalTotal.add(food.getPrice());
+            }
+        } else {
+            if (request.getFoodItemId() == null || request.getScheduledDates() == null || request.getScheduledDates().isEmpty()) {
+                throw new BadRequestException("Please select at least one meal and date for your MealPass.");
+            }
+            primaryFood = foodItemRepository.findById(request.getFoodItemId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Food item not found."));
+
+            for (LocalDate date : request.getScheduledDates()) {
+                if (date.isBefore(LocalDate.now())) {
+                    throw new BadRequestException("MealPass dates cannot be in the past.");
+                }
+                MealPlanItem item = new MealPlanItem();
+                item.setFoodItem(primaryFood);
+                item.setScheduledDate(date);
+                item.setDailyPrice(primaryFood.getPrice());
+                item.setStatus("SCHEDULED");
+                itemsToSave.add(item);
+
+                finalTotal = finalTotal.add(primaryFood.getPrice());
+            }
         }
 
         MealPlan plan = new MealPlan();
         plan.setUser(user);
-        plan.setRestaurant(food.getRestaurant());
-        plan.setFoodItem(food);
-        plan.setDurationDays(request.getDurationDays());
-        plan.setDailyPrice(dailyPrice);
+        plan.setRestaurant(primaryFood.getRestaurant());
+        plan.setFoodItem(primaryFood);
+        plan.setDurationDays(itemsToSave.size());
+        plan.setDailyPrice(primaryFood.getPrice());
         plan.setFinalTotal(finalTotal);
         plan.setStatus("ACTIVE");
 
@@ -150,18 +167,54 @@ public class MealPlanService {
         item.setStatus("CANCELLED");
         mealPlanItemRepository.save(item);
 
-        // Recalculate total: dailyPrice x remaining active days
-        List<MealPlanItem> allItems = mealPlanItemRepository.findByMealPlanIdOrderByScheduledDateAsc(planId);
-        long activeDays = allItems.stream()
-                .filter(i -> !"CANCELLED".equals(i.getStatus()))
-                .count();
+        recalculatePlanTotal(plan);
+        return item;
+    }
 
-        plan.setFinalTotal(plan.getDailyPrice().multiply(BigDecimal.valueOf(activeDays)));
-        if (activeDays == 0) {
+    // Replace the meal on a specific day without cancelling the whole MealPass
+    @Transactional
+    public MealPlanItem replaceDayMeal(Long planId, Long itemId, Long foodItemId, Long userId) {
+        MealPlan plan = mealPlanRepository.findById(planId)
+                .orElseThrow(() -> new ResourceNotFoundException("Meal plan not found."));
+
+        if (!plan.getUser().getId().equals(userId)) {
+            throw new BadRequestException("You can only modify your own meal plans.");
+        }
+
+        MealPlanItem item = mealPlanItemRepository.findById(itemId)
+                .orElseThrow(() -> new ResourceNotFoundException("Scheduled meal day not found."));
+
+        if (!item.getMealPlan().getId().equals(planId)) {
+            throw new BadRequestException("This day does not belong to the selected plan.");
+        }
+
+        FoodItem newFood = foodItemRepository.findById(foodItemId)
+                .orElseThrow(() -> new ResourceNotFoundException("Food item not found."));
+
+        item.setFoodItem(newFood);
+        item.setDailyPrice(newFood.getPrice());
+        mealPlanItemRepository.save(item);
+
+        recalculatePlanTotal(plan);
+        return item;
+    }
+
+    private void recalculatePlanTotal(MealPlan plan) {
+        List<MealPlanItem> allItems = mealPlanItemRepository.findByMealPlanIdOrderByScheduledDateAsc(plan.getId());
+        BigDecimal total = BigDecimal.ZERO;
+        int activeCount = 0;
+
+        for (MealPlanItem i : allItems) {
+            if (!"CANCELLED".equals(i.getStatus())) {
+                total = total.add(i.getDailyPrice());
+                activeCount += 1;
+            }
+        }
+
+        plan.setFinalTotal(total);
+        if (activeCount == 0) {
             plan.setStatus("CANCELLED");
         }
         mealPlanRepository.save(plan);
-
-        return item;
     }
 }

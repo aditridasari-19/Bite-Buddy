@@ -23,3 +23,10 @@ export async function cancelMealPlanDay(planId, itemId, userId) {
   });
   return response.data;
 }
+
+export async function replaceMealPlanDay(planId, itemId, foodItemId, userId) {
+  const response = await api.put(`/meal-plans/${planId}/items/${itemId}/replace`, null, {
+    params: { foodItemId, userId },
+  });
+  return response.data;
+}

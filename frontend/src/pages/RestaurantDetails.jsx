@@ -1,22 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchRestaurantById, fetchRestaurantMenu } from '../services/restaurantService';
-import { useCart } from '../context/CartContext';
 import FoodCard from '../components/FoodCard';
+import OrderFoodModal from '../components/OrderFoodModal';
 import Loading from '../components/Loading';
 import ErrorMessage from '../components/ErrorMessage';
 
 function RestaurantDetails() {
   const { id } = useParams();
-  const { addItem } = useCart();
 
   const [restaurant, setRestaurant] = useState(null);
   const [menu, setMenu] = useState([]);
+  const [selectedFood, setSelectedFood] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  useEffect(() => {
+  function loadRestaurant() {
     setLoading(true);
     setError('');
     Promise.all([fetchRestaurantById(id), fetchRestaurantMenu(id)])
@@ -26,28 +26,21 @@ function RestaurantDetails() {
       })
       .catch(() => setError('Could not load this restaurant menu.'))
       .finally(() => setLoading(false));
-  }, [id]);
-
-  function handleAddToCart(food) {
-    if (!restaurant.open) {
-      setError('This restaurant is currently closed.');
-      return;
-    }
-    const added = addItem(food, restaurant);
-    if (added) {
-      setNotice(`Added ${food.name} to your cart!`);
-      setTimeout(() => setNotice(''), 2500);
-    }
   }
 
+  useEffect(() => {
+    loadRestaurant();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
   if (loading) return <Loading message="Loading menu..." />;
-  if (error) return <ErrorMessage message={error} />;
+  if (error) return <ErrorMessage message={error} onRetry={loadRestaurant} />;
   if (!restaurant) return null;
 
   return (
     <div className="page-stack">
       <Link to="/restaurants" className="muted-link">
-        ← Back to Restaurants
+        ← Back to Menus
       </Link>
 
       <div className="restaurant-banner">
@@ -59,12 +52,12 @@ function RestaurantDetails() {
               {restaurant.open ? (restaurant.open24Hours ? 'Open 24/7' : 'Open') : 'Closed'}
             </span>
           </div>
-          <p>{restaurant.description}</p>
+          <p className="muted-text">{restaurant.description}</p>
           <div className="banner-meta">
             <span>★ {restaurant.rating}</span>
-            <span>🍽 {restaurant.cuisine}</span>
-            <span>⏱ {restaurant.estimatedDeliveryMinutes} mins</span>
-            <span>Min Order ₹{restaurant.minimumOrderAmount}</span>
+            <span>{restaurant.cuisine}</span>
+            <span>{restaurant.estimatedDeliveryMinutes} mins</span>
+            <span>Min ₹{restaurant.minimumOrderAmount}</span>
           </div>
           {restaurant.fssaiLicense && (
             <div className="hygiene-panel">
@@ -73,14 +66,10 @@ function RestaurantDetails() {
               {restaurant.tamperEvidentPackaging && ' • Tamper-evident packaging'}
             </div>
           )}
-          <div className="banner-actions">
-            <Link to={`/groups?restaurantId=${restaurant.id}`} className="btn btn-primary btn-sm">
-              👥 Start a Group Order
-            </Link>
-            <Link to={`/timelock?restaurantId=${restaurant.id}`} className="btn btn-secondary btn-sm">
-              ⏰ Schedule for Later
-            </Link>
-          </div>
+          <p className="muted-small">
+            Tap any dish below to <strong>Order Now</strong>, add to <strong>MealPass</strong>,{' '}
+            schedule with <strong>TimeLock</strong>, or start a <strong>Group Order</strong>.
+          </p>
         </div>
       </div>
 
@@ -95,10 +84,27 @@ function RestaurantDetails() {
         )}
         <div className="card-grid">
           {menu.map((food) => (
-            <FoodCard key={food.id} food={food} onAddToCart={handleAddToCart} />
+            <FoodCard
+              key={food.id}
+              food={food}
+              buttonLabel="Order"
+              onSelect={(f) => setSelectedFood(f)}
+            />
           ))}
         </div>
       </section>
+
+      {selectedFood && (
+        <OrderFoodModal
+          food={selectedFood}
+          restaurant={restaurant}
+          onClose={() => setSelectedFood(null)}
+          onSuccess={(msg) => {
+            setNotice(msg);
+            setTimeout(() => setNotice(''), 3500);
+          }}
+        />
+      )}
     </div>
   );
 }

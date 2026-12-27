@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
+import { MealPlanProvider } from './context/MealPlanContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Loading from './components/Loading';
@@ -39,7 +40,8 @@ function App() {
   return (
     <AuthProvider>
       <CartProvider>
-        <BrowserRouter>
+        <MealPlanProvider>
+          <BrowserRouter>
           <div className="app-layout">
             <Navbar />
 
@@ -67,7 +69,8 @@ function App() {
 
             <Footer />
           </div>
-        </BrowserRouter>
+          </BrowserRouter>
+        </MealPlanProvider>
       </CartProvider>
     </AuthProvider>
   );

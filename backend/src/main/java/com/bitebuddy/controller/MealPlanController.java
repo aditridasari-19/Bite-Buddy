@@ -48,4 +48,12 @@ public class MealPlanController {
                                         @RequestParam Long userId) {
         return mealPlanService.cancelSingleDay(planId, itemId, userId);
     }
+
+    @PutMapping("/{planId}/items/{itemId}/replace")
+    public MealPlanItem replaceDayMeal(@PathVariable Long planId,
+                                       @PathVariable Long itemId,
+                                       @RequestParam Long foodItemId,
+                                       @RequestParam Long userId) {
+        return mealPlanService.replaceDayMeal(planId, itemId, foodItemId, userId);
+    }
 }
