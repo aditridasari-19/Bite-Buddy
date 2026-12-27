@@ -1,8 +1,9 @@
 import axios from 'axios';
 
-// Single shared Axios instance so every service file uses the same backend URL.
+// Uses VITE_API_URL in production (e.g., https://bitebuddy-api.onrender.com/api)
+// and falls back to http://localhost:8080/api during local development.
 const api = axios.create({
-  baseURL: 'http://localhost:8080/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api',
   headers: {
     'Content-Type': 'application/json',
   },
