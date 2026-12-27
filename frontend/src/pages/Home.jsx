@@ -87,7 +87,7 @@ function Home() {
           </div>
           <div className="hero-stat-card">
             <strong>MealPass</strong>
-            <span>Book 3, 5, or 7 days with daily discounts</span>
+            <span>Book meals for 3, 5, or 7 days</span>
           </div>
           <div className="hero-stat-card">
             <strong>TimeLock</strong>
@@ -164,8 +164,8 @@ function Home() {
             <span className="feature-badge orange">Special Feature 2</span>
             <h3>📅 BiteBuddy MealPass</h3>
             <p>
-              Book your favorite meal for 3, 5, or 7 days. Regular price stays
-              transparent while daily discounts are tracked separately.
+              Book your favorite meal for 3, 5, or 7 days with simple automatic
+              pricing (Daily Price × Number of Days).
             </p>
             <Link to="/mealpass" className="btn btn-primary">
               Plan Your Meals

@@ -11,17 +11,14 @@ import {
 import Loading from '../components/Loading';
 import ErrorMessage from '../components/ErrorMessage';
 
-function makeDefaultDays(duration) {
-  const result = [];
+function makeDefaultDates(duration) {
+  const dates = [];
   for (let i = 0; i < duration; i += 1) {
     const d = new Date();
     d.setDate(d.getDate() + i + 1);
-    const iso = d.toISOString().split('T')[0];
-    // Sample demo discounts: Day 1 = ₹30 off, Day 2 = ₹10 off, other days = ₹0
-    const discount = i === 0 ? 30 : i === 1 ? 10 : 0;
-    result.push({ scheduledDate: iso, dailyDiscount: discount });
+    dates.push(d.toISOString().split('T')[0]);
   }
-  return result;
+  return dates;
 }
 
 function MealPass() {
@@ -31,7 +28,7 @@ function MealPass() {
   const [foods, setFoods] = useState([]);
   const [selectedFoodId, setSelectedFoodId] = useState('');
   const [duration, setDuration] = useState(3);
-  const [days, setDays] = useState(() => makeDefaultDays(3));
+  const [scheduledDates, setScheduledDates] = useState(() => makeDefaultDates(3));
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -66,21 +63,13 @@ function MealPass() {
   function handleDurationChange(newDuration) {
     const num = Number(newDuration);
     setDuration(num);
-    setDays(makeDefaultDays(num));
+    setScheduledDates(makeDefaultDates(num));
   }
 
-  function handleDayDiscountChange(index, value) {
-    const updated = days.map((day, idx) =>
-      idx === index ? { ...day, dailyDiscount: Number(value || 0) } : day
-    );
-    setDays(updated);
-  }
-
+  // Automatic pricing: Daily Price x Number of Days = Final Plan Amount
   const selectedFood = foods.find((f) => String(f.id) === String(selectedFoodId));
-  const regularPrice = selectedFood ? Number(selectedFood.price) : 0;
-  const originalTotal = regularPrice * days.length;
-  const totalSavings = days.reduce((sum, d) => sum + Math.min(d.dailyDiscount, regularPrice), 0);
-  const finalTotal = originalTotal - totalSavings;
+  const dailyPrice = selectedFood ? Number(selectedFood.price) : 0;
+  const finalTotal = dailyPrice * duration;
 
   async function handleCreatePlan(event) {
     event.preventDefault();
@@ -95,9 +84,9 @@ function MealPass() {
         userId: user.id,
         foodItemId: Number(selectedFoodId),
         durationDays: duration,
-        days,
+        scheduledDates,
       });
-      setNotice('MealPass plan created successfully!');
+      setNotice('MealPass plan booked successfully!');
       loadData();
     } catch (err) {
       setError(err.response?.data?.error || 'Could not create meal plan.');
@@ -109,7 +98,7 @@ function MealPass() {
       <div className="section-header">
         <div>
           <h1>📅 BiteBuddy MealPass</h1>
-          <p>Book the same meal for 3, 5, or 7 days. Regular price stays separate from daily discounts.</p>
+          <p>Book your favorite meal for 3, 5, or 7 days with simple daily pricing.</p>
         </div>
       </div>
 
@@ -140,56 +129,26 @@ function MealPass() {
             </select>
           </label>
 
-          <div className="form-stack" style={{ marginTop: 4 }}>
-            <strong style={{ fontSize: '0.9rem' }}>Day-wise Schedule & Discount</strong>
-            {days.map((day, idx) => {
-              const disc = Math.min(day.dailyDiscount, regularPrice);
-              return (
-                <div key={day.scheduledDate} className="summary-row" style={{ gap: 8 }}>
-                  <span style={{ minWidth: 100 }}>{day.scheduledDate}</span>
-                  <input
-                    type="number"
-                    min="0"
-                    max={regularPrice || 500}
-                    value={day.dailyDiscount}
-                    onChange={(e) => handleDayDiscountChange(idx, e.target.value)}
-                    style={{ width: 80, padding: '6px 8px', borderRadius: 8, border: '1px solid var(--border)' }}
-                  />
-                  <span className="muted-small">
-                    ₹{regularPrice} − ₹{disc} = <strong>₹{(regularPrice - disc).toFixed(0)}</strong>
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-
           <button type="submit" className="btn btn-primary">
             {user ? 'Book MealPass Plan' : 'Log In to Book MealPass'}
           </button>
         </form>
 
         <div className="card summary-card">
-          <h3>Transparent Price Preview</h3>
+          <h3>Plan Summary</h3>
           <div className="summary-row">
-            <span>Regular Price / Day</span>
-            <span>₹{regularPrice.toFixed(0)}</span>
+            <span>Daily Price</span>
+            <span>₹{dailyPrice.toFixed(0)}</span>
           </div>
           <div className="summary-row">
-            <span>Original Total ({days.length} days)</span>
-            <span>₹{originalTotal.toFixed(0)}</span>
-          </div>
-          <div className="summary-row discount-text">
-            <span>Total Savings</span>
-            <span>−₹{totalSavings.toFixed(0)}</span>
+            <span>Selected Duration</span>
+            <span>{duration} Days</span>
           </div>
           <hr className="divider" />
           <div className="summary-row total-row">
-            <span>Final Plan Amount</span>
+            <span>Final Payable Amount</span>
             <span>₹{finalTotal.toFixed(0)}</span>
           </div>
-          <p className="muted-small">
-            Formula: Daily Payable = Regular Price − Daily Discount. Each day's discount applies ONLY to that date.
-          </p>
         </div>
       </div>
 
@@ -200,7 +159,7 @@ function MealPass() {
         {!loading && !user && (
           <div className="placeholder-box">
             <h3>Log in to view your saved MealPass plans</h3>
-            <p>Sign in with a demo student account to create and manage multi-day meal bookings.</p>
+            <p>Sign in with a student account to create and manage multi-day meal bookings.</p>
           </div>
         )}
         {!loading && user && plans.length === 0 && (
@@ -224,7 +183,7 @@ function MealPass() {
                 <div key={item.id} className="summary-row" style={{ padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
                   <span>{item.scheduledDate}</span>
                   <span className="muted-small">
-                    ₹{Number(item.originalPrice).toFixed(0)} − ₹{Number(item.dailyDiscount).toFixed(0)} = <strong>₹{Number(item.finalDailyPrice).toFixed(0)}</strong>
+                    <strong>₹{Number(item.dailyPrice).toFixed(0)}</strong>
                   </span>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                     <span className={`order-status ${item.status.toLowerCase()}`}>{item.status}</span>
@@ -247,7 +206,7 @@ function MealPass() {
 
             <div className="order-card-footer">
               <span>
-                Saved <strong>₹{Number(plan.totalDiscount).toFixed(0)}</strong> • Total Payable: <strong>₹{Number(plan.finalTotal).toFixed(0)}</strong>
+                Final Payable Amount: <strong>₹{Number(plan.finalTotal).toFixed(0)}</strong>
               </span>
               {plan.status === 'ACTIVE' && (
                 <button

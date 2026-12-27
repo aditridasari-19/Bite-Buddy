@@ -27,11 +27,9 @@ public class MealPlan {
     private Integer durationDays;
 
     @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal originalTotal = BigDecimal.ZERO;
+    private BigDecimal dailyPrice = BigDecimal.ZERO;
 
-    @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal totalDiscount = BigDecimal.ZERO;
-
+    // Formula: finalTotal = dailyPrice * number of active days
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal finalTotal = BigDecimal.ZERO;
 
@@ -58,11 +56,8 @@ public class MealPlan {
     public Integer getDurationDays() { return durationDays; }
     public void setDurationDays(Integer durationDays) { this.durationDays = durationDays; }
 
-    public BigDecimal getOriginalTotal() { return originalTotal; }
-    public void setOriginalTotal(BigDecimal originalTotal) { this.originalTotal = originalTotal; }
-
-    public BigDecimal getTotalDiscount() { return totalDiscount; }
-    public void setTotalDiscount(BigDecimal totalDiscount) { this.totalDiscount = totalDiscount; }
+    public BigDecimal getDailyPrice() { return dailyPrice; }
+    public void setDailyPrice(BigDecimal dailyPrice) { this.dailyPrice = dailyPrice; }
 
     public BigDecimal getFinalTotal() { return finalTotal; }
     public void setFinalTotal(BigDecimal finalTotal) { this.finalTotal = finalTotal; }

@@ -50,44 +50,23 @@ public class MealPlanService {
             throw new BadRequestException("MealPass duration must be 3, 5, or 7 days.");
         }
 
-        if (request.getDays().size() != request.getDurationDays()) {
-            throw new BadRequestException("Please provide exactly " + request.getDurationDays() + " scheduled days.");
+        if (request.getScheduledDates().size() != request.getDurationDays()) {
+            throw new BadRequestException("Please provide exactly " + request.getDurationDays() + " scheduled dates.");
         }
 
-        // Always read regular price from the database; never overwrite it with a discount
-        BigDecimal regularPrice = food.getPrice();
-        BigDecimal originalTotal = BigDecimal.ZERO;
-        BigDecimal totalDiscount = BigDecimal.ZERO;
-        BigDecimal finalTotal = BigDecimal.ZERO;
+        // Simple automatic pricing: Daily Price x Number of Days = Final Plan Amount
+        BigDecimal dailyPrice = food.getPrice();
+        BigDecimal finalTotal = dailyPrice.multiply(BigDecimal.valueOf(request.getDurationDays()));
 
         List<MealPlanItem> itemsToSave = new ArrayList<>();
-
-        for (CreateMealPlanRequest.DayEntry day : request.getDays()) {
-            if (day.getScheduledDate().isBefore(LocalDate.now())) {
+        for (LocalDate date : request.getScheduledDates()) {
+            if (date.isBefore(LocalDate.now())) {
                 throw new BadRequestException("MealPass dates cannot be in the past.");
             }
 
-            // Clamp daily discount between 0 and regularPrice
-            BigDecimal discount = day.getDailyDiscount() != null ? day.getDailyDiscount() : BigDecimal.ZERO;
-            if (discount.compareTo(BigDecimal.ZERO) < 0) {
-                discount = BigDecimal.ZERO;
-            }
-            if (discount.compareTo(regularPrice) > 0) {
-                discount = regularPrice;
-            }
-
-            // Core MealPass formula: Daily Payable = Regular Price - Daily Discount
-            BigDecimal dailyPayable = regularPrice.subtract(discount);
-
-            originalTotal = originalTotal.add(regularPrice);
-            totalDiscount = totalDiscount.add(discount);
-            finalTotal = finalTotal.add(dailyPayable);
-
             MealPlanItem planItem = new MealPlanItem();
-            planItem.setScheduledDate(day.getScheduledDate());
-            planItem.setOriginalPrice(regularPrice);
-            planItem.setDailyDiscount(discount);
-            planItem.setFinalDailyPrice(dailyPayable);
+            planItem.setScheduledDate(date);
+            planItem.setDailyPrice(dailyPrice);
             planItem.setStatus("SCHEDULED");
             itemsToSave.add(planItem);
         }
@@ -97,8 +76,7 @@ public class MealPlanService {
         plan.setRestaurant(food.getRestaurant());
         plan.setFoodItem(food);
         plan.setDurationDays(request.getDurationDays());
-        plan.setOriginalTotal(originalTotal);
-        plan.setTotalDiscount(totalDiscount);
+        plan.setDailyPrice(dailyPrice);
         plan.setFinalTotal(finalTotal);
         plan.setStatus("ACTIVE");
 
@@ -172,26 +150,14 @@ public class MealPlanService {
         item.setStatus("CANCELLED");
         mealPlanItemRepository.save(item);
 
-        // Recalculate active totals
+        // Recalculate total: dailyPrice x remaining active days
         List<MealPlanItem> allItems = mealPlanItemRepository.findByMealPlanIdOrderByScheduledDateAsc(planId);
-        BigDecimal orig = BigDecimal.ZERO;
-        BigDecimal disc = BigDecimal.ZERO;
-        BigDecimal fin = BigDecimal.ZERO;
-        boolean anyActive = false;
+        long activeDays = allItems.stream()
+                .filter(i -> !"CANCELLED".equals(i.getStatus()))
+                .count();
 
-        for (MealPlanItem i : allItems) {
-            if (!"CANCELLED".equals(i.getStatus())) {
-                orig = orig.add(i.getOriginalPrice());
-                disc = disc.add(i.getDailyDiscount());
-                fin = fin.add(i.getFinalDailyPrice());
-                anyActive = true;
-            }
-        }
-
-        plan.setOriginalTotal(orig);
-        plan.setTotalDiscount(disc);
-        plan.setFinalTotal(fin);
-        if (!anyActive) {
+        plan.setFinalTotal(plan.getDailyPrice().multiply(BigDecimal.valueOf(activeDays)));
+        if (activeDays == 0) {
             plan.setStatus("CANCELLED");
         }
         mealPlanRepository.save(plan);

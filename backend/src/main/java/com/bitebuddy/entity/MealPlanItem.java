@@ -19,17 +19,8 @@ public class MealPlanItem {
     @Column(nullable = false)
     private LocalDate scheduledDate;
 
-    // Regular price is stored separately and NEVER overwritten by the discount
     @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal originalPrice;
-
-    // Discount specific to this single day only
-    @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal dailyDiscount;
-
-    // Formula: finalDailyPrice = originalPrice - dailyDiscount
-    @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal finalDailyPrice;
+    private BigDecimal dailyPrice;
 
     // Status values: SCHEDULED, CANCELLED, DELIVERED
     @Column(nullable = false)
@@ -46,14 +37,8 @@ public class MealPlanItem {
     public LocalDate getScheduledDate() { return scheduledDate; }
     public void setScheduledDate(LocalDate scheduledDate) { this.scheduledDate = scheduledDate; }
 
-    public BigDecimal getOriginalPrice() { return originalPrice; }
-    public void setOriginalPrice(BigDecimal originalPrice) { this.originalPrice = originalPrice; }
-
-    public BigDecimal getDailyDiscount() { return dailyDiscount; }
-    public void setDailyDiscount(BigDecimal dailyDiscount) { this.dailyDiscount = dailyDiscount; }
-
-    public BigDecimal getFinalDailyPrice() { return finalDailyPrice; }
-    public void setFinalDailyPrice(BigDecimal finalDailyPrice) { this.finalDailyPrice = finalDailyPrice; }
+    public BigDecimal getDailyPrice() { return dailyPrice; }
+    public void setDailyPrice(BigDecimal dailyPrice) { this.dailyPrice = dailyPrice; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }

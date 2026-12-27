@@ -2,7 +2,6 @@ package com.bitebuddy.dto;
 
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -17,22 +16,8 @@ public class CreateMealPlanRequest {
     @NotNull(message = "Duration is required")
     private Integer durationDays;
 
-    @NotEmpty(message = "Please select scheduled days")
-    private List<DayEntry> days;
-
-    public static class DayEntry {
-        @NotNull
-        private LocalDate scheduledDate;
-
-        // Discount for this single day only (0 if no discount on this day)
-        private BigDecimal dailyDiscount = BigDecimal.ZERO;
-
-        public LocalDate getScheduledDate() { return scheduledDate; }
-        public void setScheduledDate(LocalDate scheduledDate) { this.scheduledDate = scheduledDate; }
-
-        public BigDecimal getDailyDiscount() { return dailyDiscount; }
-        public void setDailyDiscount(BigDecimal dailyDiscount) { this.dailyDiscount = dailyDiscount; }
-    }
+    @NotEmpty(message = "Please select scheduled dates")
+    private List<LocalDate> scheduledDates;
 
     public Long getUserId() { return userId; }
     public void setUserId(Long userId) { this.userId = userId; }
@@ -43,6 +28,6 @@ public class CreateMealPlanRequest {
     public Integer getDurationDays() { return durationDays; }
     public void setDurationDays(Integer durationDays) { this.durationDays = durationDays; }
 
-    public List<DayEntry> getDays() { return days; }
-    public void setDays(List<DayEntry> days) { this.days = days; }
+    public List<LocalDate> getScheduledDates() { return scheduledDates; }
+    public void setScheduledDates(List<LocalDate> scheduledDates) { this.scheduledDates = scheduledDates; }
 }
