@@ -45,7 +45,7 @@ MySQL Database (localhost:3306 / bitebuddy_db)
 
 ### 1. Backend (Spring Boot + MySQL)
 1. Install **JDK 17 or 21**, **Maven**, and **MySQL**.
-2. Start MySQL. Update `spring.datasource.password` in `backend/src/main/resources/application.properties` if your root password is not `root`.
+2. Start MySQL. Set your local MySQL credentials via environment variables (`DB_USERNAME` and `DB_PASSWORD`), or copy them into `backend/src/main/resources/application-local.properties` (gitignored).
 3. Run:
    ```bash
    cd backend
